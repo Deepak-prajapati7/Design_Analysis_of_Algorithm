@@ -1,7 +1,0 @@
-Text analytics is the process of finding useful information in text data.
-A text analytics system can count words, identify common words, and search for specific terms.
-Data is important because data can help people understand patterns and make better decisions.
-Python makes text analysis easier with simple tools and useful libraries.
-Algorithm complexity helps us understand how the running time of a program changes as input size grows.
-A linear search checks items one by one, while a set can provide much faster average lookup.
-This lab explores text analysis and compares the performance of two search approaches.
