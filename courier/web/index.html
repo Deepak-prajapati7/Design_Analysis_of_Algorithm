@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-Courier Planner</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Mini-Courier Planner</h1>
+      <p>Merge sort → knapsack DP → Dijkstra → nearest-neighbour tour</p>
+    </div>
+    <span class="status" id="statusPill">connecting…</span>
+  </header>
+
+  <section class="panel toolbar">
+    <div class="field">
+      <label for="dataset">Data set <span class="field-note" id="datasetHint">–</span></label>
+      <select id="dataset"></select>
+    </div>
+
+    <div class="field field-grow">
+      <label for="capacity">Van capacity <span class="field-value" id="capacityValue">20 kg</span></label>
+      <input type="range" id="capacity" min="1" max="400" step="1" value="20">
+    </div>
+
+    <div class="field">
+      <label for="capacityNumber">Exact capacity</label>
+      <div class="row">
+        <input type="number" id="capacityNumber" min="1" max="2000" value="20">
+        <button class="btn" id="planBtn">Run plan</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="kpis">
+    <article class="kpi">
+      <span class="kpi-label">Parcels loaded</span>
+      <strong id="kpiSelected">–</strong>
+      <small id="kpiSelectedSub">–</small>
+    </article>
+    <article class="kpi">
+      <span class="kpi-label">Weight used</span>
+      <strong id="kpiWeight">–</strong>
+      <small id="kpiWeightSub">–</small>
+    </article>
+    <article class="kpi">
+      <span class="kpi-label">Knapsack score</span>
+      <strong id="kpiScore">–</strong>
+      <small>priority + urgency bonus</small>
+    </article>
+    <article class="kpi">
+      <span class="kpi-label">Route distance</span>
+      <strong id="kpiDistance">–</strong>
+      <small id="kpiDistanceSub">Dijkstra shortest roads</small>
+    </article>
+    <article class="kpi">
+      <span class="kpi-label">Run time</span>
+      <strong id="kpiTime">–</strong>
+      <small id="kpiTimeSub">sort · pack · route</small>
+    </article>
+  </section>
+
+  <div class="grid-2 grid-map">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Route map</h2>
+        <div class="legend">
+          <span class="key"><i class="swatch depot"></i>Depot</span>
+          <span class="key"><i class="swatch stop"></i>Stop</span>
+          <span class="key"><i class="swatch route"></i>Route</span>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Delivery route map"></svg>
+        <div class="map-empty" id="mapEmpty">Run a plan to draw the route</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Itinerary</h2>
+        <span class="muted" id="routeSummary">–</span>
+      </div>
+      <ol class="timeline" id="itinerary">
+        <li class="empty">No trip planned yet.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Priority queue</h2>
+        <span class="muted">earliest deadline, then highest priority</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="parcelTable">
+          <thead>
+            <tr><th>#</th><th>Parcel</th><th>Weight</th><th>Priority</th><th>Deadline</th><th>Score</th><th>Node</th><th>Status</th></tr>
+          </thead>
+          <tbody><tr><td colspan="8" class="empty">No data loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Knapsack DP table</h2>
+        <span class="muted" id="dpSummary">–</span>
+      </div>
+      <div class="table-wrap dp-wrap">
+        <table class="data-table dp-table" id="dpTable">
+          <tbody><tr><td class="empty">No data loaded.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note" id="dpNote"></p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Method</h2>
+    </div>
+    <div class="algo-grid">
+      <div class="algo"><h3>1 · Merge sort</h3><p>Stable O(n&nbsp;log&nbsp;n) ordering on <code>(deadline, −priority)</code> puts the most urgent parcels first.</p></div>
+      <div class="algo"><h3>2 · 0/1 Knapsack</h3><p>Exact DP over <code>dp[i][w]</code> maximising the score of loaded parcels under the weight limit.</p></div>
+      <div class="algo"><h3>3 · Dijkstra</h3><p>Min-heap shortest paths on the road graph, one run per stop, since every road length is positive.</p></div>
+      <div class="algo"><h3>4 · Nearest neighbour</h3><p>Greedy tour: from each stop drive to the closest unvisited stop, then return to the depot.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">Design &amp; Analysis of Algorithms capstone · data served from <code>courier/data</code></footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

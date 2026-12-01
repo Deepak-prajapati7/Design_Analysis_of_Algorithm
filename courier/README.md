@@ -122,6 +122,32 @@ Nearest-Neighbour has no constant-factor guarantee (can be far from optimal on a
 
 ## 5. How to run
 
+### Interactive GUI (recommended for the demo)
+
+```bash
+python3 server.py               # then open http://127.0.0.1:8000
+python3 server.py --open        # same, and opens the browser for you
+python3 server.py --port 9000   # use another port
+```
+
+The GUI is a small web app: `server.py` is a standard-library HTTP server that serves
+`web/` and exposes the planner as a JSON API. Nothing to install, no framework.
+
+* pick the data set (small study set or 1000-parcel city set) and drag the van capacity
+* **Run plan** re-runs the whole pipeline on the server for that capacity
+* you get the KPI summary, a map of the roads with the driven route, the stop-by-stop
+  itinerary, the merge-sorted parcel queue and a preview of the knapsack DP table
+
+API used by the page:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | liveness check |
+| GET | `/api/datasets` | data sets, parcel/junction counts, default capacity |
+| POST | `/api/plan` | body `{"dataset":"small"\|"large","capacity":20}` → full plan |
+
+### Command line
+
 ```bash
 pip install matplotlib          # only needed for charts
 python courier_planner.py       # full demo on the small dataset (prints sorted list, DP table, route)
@@ -132,6 +158,9 @@ Files
 ```
 courier_planner.py   all algorithms + integrated planner
 benchmark.py         tests, timing, charts
+server.py            GUI backend: static file server + JSON API (standard library only)
+web/                 GUI front end: index.html, styles.css, app.js
+CODE_REPORT.md       full code/architecture report: every file, every algorithm, data flow
 data/                parcels_small.csv, graph_small.csv, parcels_large.csv, graph_large.csv
 outputs/             sample_run_output.txt, benchmark_results.txt, chart1-3 PNG
 ```
