@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mini-Courier Planner</title>
+<title>Mini-Courier Planner — DAA Capstone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,132 +14,285 @@
 
   <header class="topbar">
     <div class="brand">
-      <h1>Mini-Courier Planner</h1>
-      <p>Merge sort → knapsack DP → Dijkstra → nearest-neighbour tour</p>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+          <path d="M15 18H9"/>
+          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+          <circle cx="17" cy="18" r="2"/>
+          <circle cx="7" cy="18" r="2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Mini-Courier Planner</h1>
+        <p>Merge sort &rarr; 0/1 Knapsack DP &rarr; Dijkstra &rarr; Nearest-Neighbour TSP</p>
+      </div>
     </div>
-    <span class="status" id="statusPill">connecting…</span>
+
+    <div class="topbar-right">
+      <nav class="tabs" role="tablist" aria-label="Workspace sections">
+        <button class="tab active" id="tabBtnPlanner" role="tab" aria-selected="true" aria-controls="tabPlanner" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          Route Planner
+        </button>
+        <button class="tab" id="tabBtnBenchmarks" role="tab" aria-selected="false" aria-controls="tabBenchmarks" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Benchmarks &amp; Proofs
+        </button>
+      </nav>
+      <span class="status" id="statusPill">connecting&hellip;</span>
+    </div>
   </header>
 
-  <section class="panel toolbar">
-    <div class="field">
-      <label for="dataset">Data set <span class="field-note" id="datasetHint">–</span></label>
-      <select id="dataset"></select>
-    </div>
+  <div class="banner" id="banner" role="alert" hidden></div>
 
-    <div class="field field-grow">
-      <label for="capacity">Van capacity <span class="field-value" id="capacityValue">20 kg</span></label>
-      <input type="range" id="capacity" min="1" max="400" step="1" value="20">
-    </div>
+  <!-- ========================================================= TAB 1: PLANNER -->
+  <main id="tabPlanner" role="tabpanel" aria-labelledby="tabBtnPlanner">
 
-    <div class="field">
-      <label for="capacityNumber">Exact capacity</label>
-      <div class="row">
-        <input type="number" id="capacityNumber" min="1" max="2000" value="20">
-        <button class="btn" id="planBtn">Run plan</button>
+    <section class="panel toolbar" aria-label="Trip configuration">
+      <div class="field">
+        <label for="dataset">Data set <span class="field-note" id="datasetHint">&ndash;</span></label>
+        <select id="dataset"></select>
       </div>
-    </div>
-  </section>
 
-  <div class="banner" id="banner" hidden></div>
-
-  <section class="kpis">
-    <article class="kpi">
-      <span class="kpi-label">Parcels loaded</span>
-      <strong id="kpiSelected">–</strong>
-      <small id="kpiSelectedSub">–</small>
-    </article>
-    <article class="kpi">
-      <span class="kpi-label">Weight used</span>
-      <strong id="kpiWeight">–</strong>
-      <small id="kpiWeightSub">–</small>
-    </article>
-    <article class="kpi">
-      <span class="kpi-label">Knapsack score</span>
-      <strong id="kpiScore">–</strong>
-      <small>priority + urgency bonus</small>
-    </article>
-    <article class="kpi">
-      <span class="kpi-label">Route distance</span>
-      <strong id="kpiDistance">–</strong>
-      <small id="kpiDistanceSub">Dijkstra shortest roads</small>
-    </article>
-    <article class="kpi">
-      <span class="kpi-label">Run time</span>
-      <strong id="kpiTime">–</strong>
-      <small id="kpiTimeSub">sort · pack · route</small>
-    </article>
-  </section>
-
-  <div class="grid-2 grid-map">
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Route map</h2>
-        <div class="legend">
-          <span class="key"><i class="swatch depot"></i>Depot</span>
-          <span class="key"><i class="swatch stop"></i>Stop</span>
-          <span class="key"><i class="swatch route"></i>Route</span>
+      <div class="field">
+        <label>Dispatch mode</label>
+        <div class="segmented" role="group" aria-label="Dispatch mode">
+          <button type="button" class="seg-btn active" id="modeSingle" data-mode="single">Single trip</button>
+          <button type="button" class="seg-btn" id="modeMulti" data-mode="multi">All trips</button>
         </div>
       </div>
-      <div class="map-wrap">
-        <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Delivery route map"></svg>
-        <div class="map-empty" id="mapEmpty">Run a plan to draw the route</div>
+
+      <div class="field field-grow">
+        <label for="capacity">Van capacity <span class="field-value" id="capacityValue">20 kg</span></label>
+        <input type="range" id="capacity" min="1" max="400" step="1" value="20">
+      </div>
+
+      <div class="field">
+        <label for="capacityNumber">Exact capacity (kg)</label>
+        <div class="row">
+          <input type="number" id="capacityNumber" min="1" max="2000" value="20">
+          <button class="btn" id="planBtn" type="button">Run plan</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button" hidden title="Restore parcels from CSV">Reset</button>
+        </div>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Itinerary</h2>
-        <span class="muted" id="routeSummary">–</span>
-      </div>
-      <ol class="timeline" id="itinerary">
-        <li class="empty">No trip planned yet.</li>
-      </ol>
-    </section>
-  </div>
-
-  <div class="grid-2">
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Priority queue</h2>
-        <span class="muted">earliest deadline, then highest priority</span>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table" id="parcelTable">
-          <thead>
-            <tr><th>#</th><th>Parcel</th><th>Weight</th><th>Priority</th><th>Deadline</th><th>Score</th><th>Node</th><th>Status</th></tr>
-          </thead>
-          <tbody><tr><td colspan="8" class="empty">No data loaded.</td></tr></tbody>
-        </table>
+    <!-- Multi-trip summary & trip selector (shown in All trips mode) -->
+    <section class="panel trip-strip" id="tripStrip" hidden aria-label="Multi-trip schedule">
+      <div class="trip-strip-head">
+        <div class="trip-tabs" id="tripTabs" role="tablist" aria-label="Scheduled trips"></div>
+        <div class="fleet-stats" id="fleetStats"></div>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Knapsack DP table</h2>
-        <span class="muted" id="dpSummary">–</span>
-      </div>
-      <div class="table-wrap dp-wrap">
-        <table class="data-table dp-table" id="dpTable">
-          <tbody><tr><td class="empty">No data loaded.</td></tr></tbody>
-        </table>
-      </div>
-      <p class="note" id="dpNote"></p>
+    <section class="kpis" aria-label="Trip summary metrics">
+      <article class="kpi">
+        <span class="kpi-label">Parcels loaded</span>
+        <strong id="kpiSelected">&ndash;</strong>
+        <small id="kpiSelectedSub">&ndash;</small>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">Weight used</span>
+        <strong id="kpiWeight">&ndash;</strong>
+        <small id="kpiWeightSub">&ndash;</small>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">Knapsack score</span>
+        <strong id="kpiScore">&ndash;</strong>
+        <small>priority + urgency bonus</small>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">Route distance</span>
+        <strong id="kpiDistance">&ndash;</strong>
+        <small id="kpiDistanceSub">Dijkstra shortest roads</small>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">Run time</span>
+        <strong id="kpiTime">&ndash;</strong>
+        <small id="kpiTimeSub">sort &middot; pack &middot; route</small>
+      </article>
     </section>
-  </div>
 
-  <section class="panel">
-    <div class="panel-head">
-      <h2>Method</h2>
+    <div class="grid-2 grid-map">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-group">
+            <h2>Route map</h2>
+            <span class="muted">Click any junction to trace Dijkstra shortest path from depot</span>
+          </div>
+          <div class="map-controls">
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleWeights" checked>
+              <span>Weights</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleAllRoads">
+              <span>All roads</span>
+            </label>
+            <button type="button" class="btn-sm" id="animateBtn" title="Animate delivery van along route">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span>Animate</span>
+            </button>
+            <div class="zoom-group" role="group" aria-label="Map zoom controls">
+              <button type="button" class="btn-icon" id="zoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="btn-icon" id="zoomOut" aria-label="Zoom out">&minus;</button>
+              <button type="button" class="btn-icon" id="zoomReset" aria-label="Reset zoom">1:1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend-bar">
+          <div class="legend">
+            <span class="key"><i class="swatch depot"></i>Depot (0)</span>
+            <span class="key"><i class="swatch stop"></i>Delivery stop</span>
+            <span class="key"><i class="swatch route"></i>NN tour</span>
+            <span class="key"><i class="swatch sp"></i>Dijkstra inspect</span>
+          </div>
+        </div>
+
+        <div class="map-wrap" id="mapWrap">
+          <svg id="map" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive delivery route map"></svg>
+          <div class="map-empty" id="mapEmpty">Run a plan to draw the route</div>
+        </div>
+
+        <div class="path-inspector" id="pathInspector">
+          <span class="muted">Dijkstra inspector: click any junction on the map to compute its shortest road path from Depot 0.</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Itinerary</h2>
+          <span class="muted" id="routeSummary">&ndash;</span>
+        </div>
+        <p class="panel-hint">Click or hover a leg to highlight its road path on the map.</p>
+        <ol class="timeline" id="itinerary">
+          <li class="empty">No trip planned yet.</li>
+        </ol>
+      </section>
     </div>
-    <div class="algo-grid">
-      <div class="algo"><h3>1 · Merge sort</h3><p>Stable O(n&nbsp;log&nbsp;n) ordering on <code>(deadline, −priority)</code> puts the most urgent parcels first.</p></div>
-      <div class="algo"><h3>2 · 0/1 Knapsack</h3><p>Exact DP over <code>dp[i][w]</code> maximising the score of loaded parcels under the weight limit.</p></div>
-      <div class="algo"><h3>3 · Dijkstra</h3><p>Min-heap shortest paths on the road graph, one run per stop, since every road length is positive.</p></div>
-      <div class="algo"><h3>4 · Nearest neighbour</h3><p>Greedy tour: from each stop drive to the closest unvisited stop, then return to the depot.</p></div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Priority queue</h2>
+            <span class="muted">Merge-sorted by earliest deadline, then highest priority</span>
+          </div>
+          <button type="button" class="btn-sm" id="toggleAddFormBtn">+ Add parcel</button>
+        </div>
+
+        <form class="add-parcel-form" id="addParcelForm" hidden>
+          <div class="add-grid">
+            <label>ID <input type="text" id="newId" placeholder="P11" maxlength="12" required></label>
+            <label>Weight (kg) <input type="number" id="newWeight" min="1" max="500" value="4" required></label>
+            <label>Priority (1-10) <input type="number" id="newPriority" min="1" max="10" value="8" required></label>
+            <label>Deadline (h) <input type="number" id="newDeadline" min="0" max="72" value="3" required></label>
+            <label>Dest node <input type="number" id="newDest" min="1" value="3" required></label>
+            <button type="submit" class="btn">Add &amp; plan</button>
+          </div>
+        </form>
+
+        <div class="table-controls">
+          <input type="search" id="parcelSearch" class="search-input" placeholder="Search parcel ID or node&hellip;" aria-label="Search parcels">
+          <div class="filter-pills" role="group" aria-label="Filter parcels">
+            <button type="button" class="pill active" data-filter="all">All</button>
+            <button type="button" class="pill" data-filter="loaded">Loaded</button>
+            <button type="button" class="pill" data-filter="left">Remaining</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="parcelTable">
+            <thead>
+              <tr><th>#</th><th>Parcel</th><th>Weight</th><th>Priority</th><th>Deadline</th><th>Score</th><th>Node</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody><tr><td colspan="9" class="empty">No data loaded.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Knapsack DP table</h2>
+          <span class="muted" id="dpSummary">&ndash;</span>
+        </div>
+        <div class="dp-legend">
+          <span class="key"><i class="dp-swatch taken"></i>Backtrack: taken</span>
+          <span class="key"><i class="dp-swatch skip"></i>Backtrack: skipped</span>
+          <span class="dp-inspect" id="dpInspect">Hover a cell to inspect state <code>dp[i][w]</code></span>
+        </div>
+        <div class="table-wrap dp-wrap">
+          <table class="data-table dp-table" id="dpTable">
+            <tbody><tr><td class="empty">No data loaded.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="note" id="dpNote"></p>
+      </section>
     </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Pipeline architecture &amp; algorithms</h2>
+      </div>
+      <div class="algo-grid">
+        <div class="algo"><h3>1 &middot; Merge sort</h3><p>Stable <code>O(n log n)</code> ordering on <code>(deadline, &minus;priority)</code> puts the most urgent parcels first.</p></div>
+        <div class="algo"><h3>2 &middot; 0/1 Knapsack</h3><p>Exact DP over <code>dp[i][w]</code> maximising <code>priority + 3&middot;max(0, 12&minus;deadline)</code> under weight limit <code>W</code>.</p></div>
+        <div class="algo"><h3>3 &middot; Dijkstra</h3><p>Binary min-heap shortest paths <code>O((V+E) log V)</code> on positive road lengths, storing <code>prev</code> to rebuild road paths.</p></div>
+        <div class="algo"><h3>4 &middot; Nearest neighbour</h3><p>Greedy TSP heuristic: from each stop drive to the closest unvisited stop, then return to depot 0.</p></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= TAB 2: BENCHMARKS -->
+  <section id="tabBenchmarks" role="tabpanel" aria-labelledby="tabBtnBenchmarks" hidden>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Live algorithm correctness suite</h2>
+          <span class="muted">Runs the 4 oracle checks directly against <code>courier_planner.py</code> on the backend</span>
+        </div>
+        <button type="button" class="btn" id="runBenchBtn">Run correctness tests</button>
+      </div>
+      <div class="checks-grid" id="checksGrid">
+        <div class="empty">Click &ldquo;Run correctness tests&rdquo; or wait for initial verification&hellip;</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Scaling charts</h2>
+        <span class="muted">Generated by <code>benchmark.py</code> into <code>courier/outputs/</code></span>
+      </div>
+      <div class="charts-grid" id="chartsGrid">
+        <div class="empty">Loading charts&hellip;</div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Benchmark report</h2>
+          <span class="muted"><code>outputs/benchmark_results.txt</code></span>
+        </div>
+        <pre class="code-log" id="benchReportLog">Loading&hellip;</pre>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>CLI sample run output</h2>
+          <span class="muted"><code>outputs/sample_run_output.txt</code></span>
+        </div>
+        <pre class="code-log" id="sampleRunLog">Loading&hellip;</pre>
+      </section>
+    </div>
+
   </section>
 
-  <footer class="footer">Design &amp; Analysis of Algorithms capstone · data served from <code>courier/data</code></footer>
+  <footer class="footer">Design &amp; Analysis of Algorithms capstone &middot; Python stdlib backend + real-time SVG &amp; DP visualizer</footer>
 </div>
 <script src="app.js"></script>
 </body>
